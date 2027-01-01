@@ -1617,7 +1617,7 @@ def format_ics(all_contacts):
 
     Events with a known year use it as DTSTART's year (informational only,
     since RRULE:FREQ=YEARLY repeats regardless); events with no year use
-    1900 as a conventional placeholder, following the common iCal practice
+    1900 (2000 for February 29) as a placeholder, following the common iCal practice
     for "unknown year" recurring reminders, and say so in the description.
 
     Also skips (and counts) calendar-invalid dates — e.g. April 31, which
@@ -1646,13 +1646,13 @@ def format_ics(all_contacts):
             return False
 
     def add_event(name, kind, year, month, day, uid_suffix):
-        display_year = year if year else 1900
+        display_year = year or (2000 if (month, day) == (2, 29) else 1900)
         dtstart = f"{display_year:04d}{month:02d}{day:02d}"
         summary = f"{name} — {kind}" + ('' if year else ' (year unknown)')
         lines.append('BEGIN:VEVENT')
         lines.append(f"UID:{uid_suffix}@vcardtra")
         lines.append(f"DTSTART;VALUE=DATE:{dtstart}")
-        lines.append(f"DTEND;VALUE=DATE:{dtstart}")
+        # A DATE start without an explicit end spans one day. DTEND is exclusive.
         lines.append('RRULE:FREQ=YEARLY')
         lines.append(f"SUMMARY:{_ics_escape(summary)}")
         lines.append('END:VEVENT')
