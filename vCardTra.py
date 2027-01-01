@@ -2963,7 +2963,9 @@ def convert(input_files, output_file, single_mode=False, sort_contacts=False, st
             elif output_format == 'json':
                 out_path.write_text(format_json(all_contacts, meta, include_photos=include_photos), encoding='utf-8')
             elif output_format == 'csv':
-                out_path.write_text(format_csv(all_contacts), encoding='utf-8')
+                # The CSV writer has already supplied the record terminators.
+                with out_path.open('w', encoding='utf-8', newline='') as stream:
+                    stream.write(format_csv(all_contacts))
             elif output_format in ('markdown', 'md'):
                 out_path.write_text(format_markdown(all_contacts, header_rows, single_mode), encoding='utf-8')
             elif output_format == 'html':
