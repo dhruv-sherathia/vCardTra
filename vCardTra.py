@@ -208,13 +208,17 @@ def strip_group(prop):
 
 def unescape(value):
     """Unescape vCard text escape sequences."""
-    return (
-        value
-        .replace('\\n', '\n')
-        .replace('\\N', '\n')
-        .replace('\\,', ',')
-        .replace('\\;', ';')
-    )
+    def decode(match):
+        char = match.group(1)
+        return '\n' if char in ('n', 'N') else char
+
+    return re.sub(r'\\([\\nN,;])', decode, value)
+
+
+def escape_text(value):
+    """Encode backslashes before adding vCard text escapes."""
+    return (value.replace('\\', '\\\\').replace('\n', '\\n')
+            .replace(',', '\\,').replace(';', '\\;'))
 
 
 def format_date(value):
@@ -1000,15 +1004,14 @@ def format_vcf(contact, target_version='3.0'):
             )
 
     for note in contact.get('notes', []):
-        # Re-escape newlines for vCard
-        escaped = note.replace('\n', '\\n')
+        escaped = escape_text(note)
         lines.append(f"NOTE:{escaped}")
 
     if contact.get('nickname'):
         lines.append(f"NICKNAME:{contact['nickname']}")
 
     if contact.get('label'):
-        escaped = contact['label'].replace('\n', '\\n')
+        escaped = escape_text(contact['label'])
         lines.append(f"LABEL:{escaped}")
 
     if contact.get('anniversary'):
